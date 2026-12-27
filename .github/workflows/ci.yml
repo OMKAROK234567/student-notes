@@ -2,10 +2,18 @@ name: CI
 on:
   push:
     branches: [main]
+permissions:
+  contents: read
+  packages: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Build Docker image
-        run: docker build -t student-notes .
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker build -t ghcr.io/omkarok234567/student-notes:latest .
+      - run: docker push ghcr.io/omkarok234567/student-notes:latest
